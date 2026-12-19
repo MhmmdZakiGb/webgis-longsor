@@ -696,13 +696,27 @@ document.getElementById('btn-down-elevation').addEventListener('click', () => br
 // ============================================================================
 renderLegends();
 
-map.on('load', async () => {
+let isMapLoaded = false;
+let isRastersLoaded = false;
+
+function tryAddRasterLayers() {
+  if (!isMapLoaded || !isRastersLoaded) return;
+  if (!map.getSource('elevation-overlay')) addElevationLayer();
+  if (!map.getSource('hazard-overlay')) addHazardLayer();
+  bringLayerToTop(topLayer);
+}
+
+map.on('load', () => {
+  isMapLoaded = true;
   resetMapView();
+  tryAddRasterLayers();
+});
+
+(async function initRasters() {
   try {
     await Promise.all([loadElevation(), loadLandslideHazard()]);
-    addElevationLayer();
-    addHazardLayer();
-    bringLayerToTop(topLayer);
+    isRastersLoaded = true;
+    tryAddRasterLayers();
 
     const stats = computeStats();
     renderAnalysisAndPriority(stats);
@@ -711,4 +725,4 @@ map.on('load', async () => {
     statusBanner.textContent = `Gagal memuat data raster: ${err.message}`;
     statusBanner.classList.add('error');
   }
-});
+})();
