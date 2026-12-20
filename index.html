@@ -61,17 +61,22 @@
           Memuat data raster elevasi dan indeks bahaya...
         </div>
 
-        <!-- Tiga Kartu Angka -->
+        <!-- Empat Kartu Angka (Grid 2x2) -->
         <div class="kpi-grid">
           <div class="kpi-card">
-            <span class="kpi-label">Luas Ber-Data</span>
-            <span id="kpi-area" class="kpi-value mono">—</span>
+            <span class="kpi-label">Luas Data Elevasi</span>
+            <span id="kpi-elev-area" class="kpi-value mono">—</span>
+            <span class="kpi-unit">hektar</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Luas Data Indeks Bahaya</span>
+            <span id="kpi-haz-area" class="kpi-value mono">—</span>
             <span class="kpi-unit">hektar</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Tinggi + S. Tinggi</span>
             <span id="kpi-high-pct" class="kpi-value mono">—</span>
-            <span class="kpi-unit">dari luas bahaya</span>
+            <span class="kpi-unit">dari luas data indeks bahaya</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Elevasi Maks</span>
@@ -79,6 +84,7 @@
             <span class="kpi-unit">mdpl</span>
           </div>
         </div>
+        <p class="legend-note">Sekitar sepertiga daratan memiliki data elevasi tetapi tidak memiliki data indeks bahaya.</p>
 
         <!-- Tab Segmented -->
         <div class="segmented-tabs" role="tablist" aria-label="Menu Analisis">

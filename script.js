@@ -508,7 +508,8 @@ function computeStats() {
 
 function renderAnalysisAndPriority(stats) {
   // KPI Cards
-  document.getElementById('kpi-area').textContent = formatNumber(Math.round(stats.totalElevHa));
+  document.getElementById('kpi-elev-area').textContent = formatNumber(Math.round(stats.totalElevHa));
+  document.getElementById('kpi-haz-area').textContent = formatNumber(Math.round(stats.totalHazHa));
   const highPct = stats.totalHazHa > 0 ? ((stats.hazArea[3] + stats.hazArea[4]) / stats.totalHazHa) * 100 : 0;
   document.getElementById('kpi-high-pct').textContent = `${formatNumber(highPct, 1)}%`;
   document.getElementById('kpi-max-elev').textContent = formatNumber(maxElevSafe(stats.maxElev));
