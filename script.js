@@ -638,21 +638,31 @@ function renderLegends() {
     .join('');
 }
 
+function setRightPanelOpen(isOpen) {
+  rightPanel.classList.toggle('collapsed', !isOpen);
+  rightPanel.style.display = isOpen ? 'flex' : 'none';
+  btnCollapseRight.textContent = isOpen ? (window.innerWidth <= 768 ? 'Tutup' : 'Ciutkan') : 'Buka';
+  btnCollapseRight.setAttribute('aria-expanded', String(isOpen));
+  map.resize();
+}
+
 function setupPanelCollapse(panel, btn, defaultCollapsed = false, resizeMap = false) {
-  const isMobile = window.innerWidth <= 768;
+  if (panel === rightPanel) {
+    setRightPanelOpen(!defaultCollapsed);
+    btn.addEventListener('click', () => {
+      const isCurrentlyCollapsed = panel.classList.contains('collapsed');
+      setRightPanelOpen(isCurrentlyCollapsed);
+    });
+    return;
+  }
+
   if (defaultCollapsed) {
     panel.classList.add('collapsed');
-    if (panel === rightPanel) {
-      panel.style.display = 'none';
-    }
-    btn.textContent = isMobile ? 'Tutup' : 'Ciutkan';
+    btn.textContent = 'Buka';
     btn.setAttribute('aria-expanded', 'false');
   }
   btn.addEventListener('click', () => {
     const collapsed = panel.classList.toggle('collapsed');
-    if (panel === rightPanel) {
-      panel.style.display = collapsed ? 'none' : 'flex';
-    }
     btn.textContent = collapsed ? 'Buka' : (window.innerWidth <= 768 ? 'Tutup' : 'Ciutkan');
     btn.setAttribute('aria-expanded', String(!collapsed));
     if (resizeMap) map.resize();
@@ -664,11 +674,8 @@ setupPanelCollapse(rightPanel, btnCollapseRight, false, true);
 
 if (btnMobileControls) {
   btnMobileControls.addEventListener('click', () => {
-    const collapsed = rightPanel.classList.toggle('collapsed');
-    rightPanel.style.display = collapsed ? 'none' : 'flex';
-    btnCollapseRight.textContent = collapsed ? 'Buka' : (window.innerWidth <= 768 ? 'Tutup' : 'Ciutkan');
-    btnCollapseRight.setAttribute('aria-expanded', String(!collapsed));
-    map.resize();
+    const isCurrentlyCollapsed = rightPanel.classList.contains('collapsed');
+    setRightPanelOpen(isCurrentlyCollapsed);
   });
 }
 
