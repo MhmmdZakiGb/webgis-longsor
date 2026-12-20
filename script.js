@@ -679,7 +679,8 @@ setupPanelCollapse(rightPanel, btnCollapseRight, false, true);
 
 if (btnMobileControls) {
   btnMobileControls.addEventListener('click', () => {
-    setRightPanelOpen(true);
+    const isCurrentlyCollapsed = rightPanel.classList.contains('collapsed');
+    setRightPanelOpen(isCurrentlyCollapsed);
   });
 }
 
