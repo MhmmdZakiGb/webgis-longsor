@@ -42,8 +42,8 @@ const CONFIG = {
       kategori: 'Sangat Rendah',
       warna: '#fee5d9',
       rgb: [254, 229, 217],
-      prioritas: 'Pemantauan rutin',
-      rekomendasi: 'Lokasi termasuk kategori bahaya sangat rendah. Lakukan pemantauan rutin terhadap kondisi lereng dan drainase.'
+      prioritas: 'Pantau rutin',
+      rekomendasi: 'Bahaya longsor di lokasi ini sangat rendah. Cukup dipantau secara rutin, terutama kalau ada perubahan lahan atau hujan sangat deras.'
     },
     {
       kelas: 2,
@@ -52,8 +52,8 @@ const CONFIG = {
       kategori: 'Rendah',
       warna: '#fcae91',
       rgb: [252, 174, 145],
-      prioritas: 'Pemantauan berkala',
-      rekomendasi: 'Lokasi termasuk kategori bahaya rendah. Lakukan pemantauan berkala terutama saat curah hujan tinggi.'
+      prioritas: 'Pantau berkala',
+      rekomendasi: 'Bahaya longsor di lokasi ini rendah. Tetap dipantau secara berkala dan waspada saat musim hujan.'
     },
     {
       kelas: 3,
@@ -62,8 +62,8 @@ const CONFIG = {
       kategori: 'Sedang',
       warna: '#fb6a4a',
       rgb: [251, 106, 74],
-      prioritas: 'Perhatian dan evaluasi lebih lanjut',
-      rekomendasi: 'Lokasi termasuk kategori bahaya sedang. Diperlukan perhatian dan evaluasi lebih lanjut terhadap tata guna lahan dan stabilitas lereng.'
+      prioritas: 'Perlu perhatian',
+      rekomendasi: 'Bahaya longsor di lokasi ini sedang. Perlu perhatian dan pengecekan lebih lanjut, terutama sebelum ada pembangunan atau perubahan lahan.'
     },
     {
       kelas: 4,
@@ -72,8 +72,8 @@ const CONFIG = {
       kategori: 'Tinggi',
       warna: '#de2d26',
       rgb: [222, 45, 38],
-      prioritas: 'Prioritas tinggi untuk peninjauan dan perencanaan mitigasi',
-      rekomendasi: 'Lokasi termasuk kategori bahaya tinggi. Wilayah ini perlu diprioritaskan untuk peninjauan lebih lanjut, verifikasi kondisi lapangan, serta evaluasi kebutuhan mitigasi oleh pihak terkait.'
+      prioritas: 'Prioritas tinggi',
+      rekomendasi: 'Bahaya longsor di lokasi ini tinggi. Lokasi sebaiknya ditinjau dan dicek langsung di lapangan, lalu dipertimbangkan perlu tidaknya langkah pengurangan bahaya.'
     },
     {
       kelas: 5,
@@ -82,8 +82,8 @@ const CONFIG = {
       kategori: 'Sangat Tinggi',
       warna: '#a50f15',
       rgb: [165, 15, 21],
-      prioritas: 'Prioritas utama untuk verifikasi lapangan dan perencanaan mitigasi',
-      rekomendasi: 'Lokasi termasuk kategori bahaya sangat tinggi. Jadikan prioritas utama untuk verifikasi lapangan segera, pengendalian pemanfaatan ruang, dan perencanaan mitigasi struktural maupun non-struktural.'
+      prioritas: 'Prioritas utama',
+      rekomendasi: 'Bahaya longsor di lokasi ini sangat tinggi. Lokasi perlu segera dicek langsung di lapangan. Hindari pembangunan baru sebelum ada kajian, lalu susun rencana pengurangan bahaya (misalnya perkuatan lereng, pengaturan drainase, dan pemberitahuan ke warga).'
     }
   ]
 };
@@ -260,6 +260,10 @@ function classifyHazard(val) {
   return CONFIG.hazardClasses[CONFIG.hazardClasses.length - 1];
 }
 
+function getPriorityCategory(hazardClass) {
+  return hazardClass ? hazardClass.prioritas : 'Tidak ada data';
+}
+
 function getRecommendation(hazardClass) {
   return hazardClass
     ? hazardClass.rekomendasi
@@ -376,7 +380,7 @@ function buildLocationHTML(lat, lng, elevasi, bahaya) {
   const hazClass = bahaya !== null ? classifyHazard(bahaya) : null;
   const hazText = bahaya !== null ? `${bahaya.toFixed(2)} (${hazClass.kategori})` : 'Data indeks bahaya tidak tersedia';
   const elevText = elevasi !== null ? `${elevasi.toLocaleString('id-ID')} mdpl (${elevClass.kategori})` : 'Tidak ada data';
-  const priorityText = hazClass ? `${hazClass.prioritas}${elevClass ? ` – ${elevClass.kategori}` : ''}` : 'Tidak ada data';
+  const priorityText = getPriorityCategory(hazClass);
 
   return `
     <div class="info-card">
@@ -395,8 +399,8 @@ function buildLocationHTML(lat, lng, elevasi, bahaya) {
         <span>${priorityText}</span>
       </div>
       <div class="rec-box">
-        <strong>Rekomendasi tindak lanjut:</strong><br />
-        ${getRecommendation(hazClass)}
+        <p style="margin:0 0 6px;">${getRecommendation(hazClass)}</p>
+        <p style="margin:0;font-size:0.7rem;font-style:italic;color:#64748b;">Ini gambaran awal dari data, bukan kepastian bahwa longsor akan terjadi.</p>
       </div>
     </div>
   `;
@@ -546,7 +550,7 @@ function renderAnalysisAndPriority(stats) {
     crossChart = new Chart(document.getElementById('chart-cross'), {
       type: 'bar',
       data: {
-        labels: CONFIG.elevationClasses.map((c) => c.kategori),
+        labels: ['Pesisir', 'Rendah', 'Sedang', 'Tinggi', 'Pegunungan'],
         datasets: CONFIG.hazardClasses.map((hCls, hIdx) => ({
           label: hCls.kategori,
           data: stats.crossMatrix.map((row) => Math.round(row[hIdx])),
@@ -556,8 +560,37 @@ function renderAnalysisAndPriority(stats) {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { stacked: true }, y: { stacked: true } }
+        layout: { padding: { bottom: 4 } },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'bottom',
+            labels: { boxWidth: 10, padding: 8, font: { size: 10 } }
+          },
+          tooltip: {
+            callbacks: {
+              label(ctx) {
+                const val = ctx.parsed.y || 0;
+                const totalBar = ctx.chart.data.datasets.reduce(
+                  (sum, ds) => sum + (ds.data[ctx.dataIndex] || 0),
+                  0
+                );
+                const pct = totalBar > 0 ? (val / totalBar) * 100 : 0;
+                return `${ctx.dataset.label}: ${formatNumber(val)} ha (${formatNumber(pct, 1)}%)`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            stacked: true,
+            ticks: { maxRotation: 0, minRotation: 0, font: { size: 10 } }
+          },
+          y: {
+            stacked: true,
+            ticks: { font: { size: 10 } }
+          }
+        }
       }
     });
   } catch (err) {

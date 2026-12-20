@@ -382,7 +382,7 @@ body {
 
 .chart-wrap {
   position: relative;
-  height: 220px;
+  height: 255px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);
   border-radius: 10px;
