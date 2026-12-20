@@ -638,11 +638,14 @@ function renderLegends() {
     .join('');
 }
 
-function setupPanelCollapse(panel, btn, isMobileDefaultCollapsed = false, resizeMap = false) {
+function setupPanelCollapse(panel, btn, defaultCollapsed = false, resizeMap = false) {
   const isMobile = window.innerWidth <= 768;
-  if (isMobile && isMobileDefaultCollapsed) {
+  if (defaultCollapsed) {
     panel.classList.add('collapsed');
-    btn.textContent = 'Tutup';
+    if (panel === rightPanel) {
+      panel.style.display = 'none';
+    }
+    btn.textContent = isMobile ? 'Tutup' : 'Ciutkan';
     btn.setAttribute('aria-expanded', 'false');
   }
   btn.addEventListener('click', () => {
