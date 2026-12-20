@@ -60,7 +60,7 @@ body {
 }
 
 .mobile-controls-btn {
-  display: inline-block;
+  display: none;
   position: absolute;
   top: 20px;
   right: 20px;

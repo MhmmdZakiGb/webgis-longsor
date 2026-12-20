@@ -640,15 +640,20 @@ function renderLegends() {
 
 function setRightPanelOpen(isOpen) {
   rightPanel.classList.toggle('collapsed', !isOpen);
-  rightPanel.style.display = isOpen ? 'flex' : 'none';
+  rightPanel.style.display = '';
   btnCollapseRight.textContent = isOpen ? (window.innerWidth <= 768 ? 'Tutup' : 'Ciutkan') : 'Buka';
   btnCollapseRight.setAttribute('aria-expanded', String(isOpen));
   map.resize();
 }
 
+function syncRightPanelByViewport() {
+  const isMobile = window.innerWidth <= 768;
+  setRightPanelOpen(!isMobile);
+}
+
 function setupPanelCollapse(panel, btn, defaultCollapsed = false, resizeMap = false) {
   if (panel === rightPanel) {
-    setRightPanelOpen(!defaultCollapsed);
+    syncRightPanelByViewport();
     btn.addEventListener('click', () => {
       const isCurrentlyCollapsed = panel.classList.contains('collapsed');
       setRightPanelOpen(isCurrentlyCollapsed);
@@ -674,10 +679,20 @@ setupPanelCollapse(rightPanel, btnCollapseRight, false, true);
 
 if (btnMobileControls) {
   btnMobileControls.addEventListener('click', () => {
-    const isCurrentlyCollapsed = rightPanel.classList.contains('collapsed');
-    setRightPanelOpen(isCurrentlyCollapsed);
+    setRightPanelOpen(true);
   });
 }
+
+let lastIsMobile = window.innerWidth <= 768;
+window.addEventListener('resize', () => {
+  const nowIsMobile = window.innerWidth <= 768;
+  if (nowIsMobile !== lastIsMobile) {
+    lastIsMobile = nowIsMobile;
+    syncRightPanelByViewport();
+  } else {
+    map.resize();
+  }
+});
 
 // Tab segmented
 document.querySelectorAll('.seg-tab').forEach((btn) => {
