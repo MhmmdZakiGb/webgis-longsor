@@ -647,6 +647,9 @@ function setupPanelCollapse(panel, btn, isMobileDefaultCollapsed = false, resize
   }
   btn.addEventListener('click', () => {
     const collapsed = panel.classList.toggle('collapsed');
+    if (panel === rightPanel) {
+      panel.style.display = collapsed ? 'none' : 'flex';
+    }
     btn.textContent = collapsed ? 'Buka' : (window.innerWidth <= 768 ? 'Tutup' : 'Ciutkan');
     btn.setAttribute('aria-expanded', String(!collapsed));
     if (resizeMap) map.resize();
@@ -659,6 +662,7 @@ setupPanelCollapse(rightPanel, btnCollapseRight, true, true);
 if (btnMobileControls) {
   btnMobileControls.addEventListener('click', () => {
     const collapsed = rightPanel.classList.toggle('collapsed');
+    rightPanel.style.display = collapsed ? 'none' : 'flex';
     btnCollapseRight.textContent = collapsed ? 'Buka' : (window.innerWidth <= 768 ? 'Tutup' : 'Ciutkan');
     btnCollapseRight.setAttribute('aria-expanded', String(!collapsed));
     map.resize();
