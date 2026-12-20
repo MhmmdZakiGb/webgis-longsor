@@ -56,11 +56,6 @@ body {
 }
 
 .right-sidebar.collapsed {
-  width: auto;
-}
-
-.right-sidebar.collapsed .panel-body,
-.right-sidebar.collapsed .panel-title-sm {
   display: none;
 }
 
