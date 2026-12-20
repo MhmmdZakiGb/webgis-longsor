@@ -92,7 +92,6 @@ let elevationArray = null;
 let hazardArray = null;
 let hazardDataUrl = null;
 let activePopup = null;
-let topLayer = 'hazard';
 let crossChart = null;
 
 // Elemen DOM
@@ -103,13 +102,14 @@ const leftPanel = document.getElementById('left-panel');
 const rightPanel = document.getElementById('right-panel');
 const btnCollapseLeft = document.getElementById('btn-collapse-left');
 const btnCollapseRight = document.getElementById('btn-collapse-right');
+const btnMobileControls = document.getElementById('btn-mobile-controls');
+const toggleHazard = document.getElementById('toggle-hazard');
 const sliderHazardOpacity = document.getElementById('slider-hazard-opacity');
 const hazardOpacityValue = document.getElementById('hazard-opacity-value');
+const toggleElevation = document.getElementById('toggle-elevation');
 const sliderElevationOpacity = document.getElementById('slider-elevation-opacity');
 const elevationOpacityValue = document.getElementById('elevation-opacity-value');
 const modalCaraBaca = document.getElementById('modal-cara-baca');
-
-let activeMode = 'both';
 
 // ============================================================================
 // 2. INISIALISASI PETA
@@ -323,7 +323,7 @@ function addHazardLayer() {
 }
 
 function updateActiveLayersCount() {
-  const count = activeMode === 'both' ? 2 : 1;
+  const count = (toggleHazard.checked ? 1 : 0) + (toggleElevation.checked ? 1 : 0);
   activeLayersStatusEl.textContent = `${count} Aktif`;
 }
 
@@ -373,7 +373,19 @@ function setBasemap(key) {
 // ============================================================================
 function buildLocationHTML(lat, lng, elevasi, bahaya) {
   if (elevasi === null && bahaya === null) {
-    return '<p class="placeholder-text">Data tidak tersedia pada lokasi ini (di luar cakupan daratan Flores Timur / area NoData).</p>';
+    return `
+      <div class="info-card">
+        <div class="popup-header-row">
+          <strong>Di Luar Cakupan Data</strong>
+          <button type="button" class="btn-popup-close" id="btn-close-popup">Tutup</button>
+        </div>
+        <div class="info-grid">
+          <span class="info-label">Koordinat</span>
+          <span class="mono">${lat.toFixed(5)}, ${lng.toFixed(5)}</span>
+        </div>
+        <p class="placeholder-text">Data tidak tersedia pada lokasi ini (laut / luar cakupan daratan Flores Timur / area NoData). Lokasi ini tidak dapat diasumsikan aman.</p>
+      </div>
+    `;
   }
 
   const elevClass = elevasi !== null ? classifyElevation(elevasi) : null;
@@ -384,9 +396,12 @@ function buildLocationHTML(lat, lng, elevasi, bahaya) {
 
   return `
     <div class="info-card">
-      <div class="info-badge-row">
-        <span class="color-dot" style="background-color: ${hazClass ? hazClass.warna : '#9ca3af'};"></span>
-        <strong>${hazClass ? `Bahaya ${hazClass.kategori}` : 'Indeks Bahaya Tidak Tersedia'}</strong>
+      <div class="popup-header-row">
+        <div class="info-badge-row">
+          <span class="color-dot" style="background-color: ${hazClass ? hazClass.warna : '#9ca3af'};"></span>
+          <strong>${hazClass ? `Bahaya ${hazClass.kategori}` : 'Indeks Bahaya Tidak Tersedia'}</strong>
+        </div>
+        <button type="button" class="btn-popup-close" id="btn-close-popup">Tutup</button>
       </div>
       <div class="info-grid">
         <span class="info-label">Koordinat</span>
@@ -416,10 +431,17 @@ map.on('click', (e) => {
   const popupHTML = buildLocationHTML(lat, lng, elevasi, bahaya);
 
   if (activePopup) activePopup.remove();
-  activePopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: '320px' })
+  activePopup = new maplibregl.Popup({ closeButton: false, closeOnClick: true, maxWidth: '320px' })
     .setLngLat([lng, lat])
     .setHTML(popupHTML)
     .addTo(map);
+
+  const closeBtn = document.getElementById('btn-close-popup');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      if (activePopup) activePopup.remove();
+    });
+  }
 });
 
 // ============================================================================
@@ -615,22 +637,31 @@ function renderLegends() {
     .join('');
 }
 
-function setupPanelCollapse(panel, btn, isMobileDefaultCollapsed = false) {
+function setupPanelCollapse(panel, btn, isMobileDefaultCollapsed = false, resizeMap = false) {
   const isMobile = window.innerWidth <= 768;
   if (isMobile && isMobileDefaultCollapsed) {
     panel.classList.add('collapsed');
-    btn.textContent = 'Buka';
+    btn.textContent = 'Tutup';
     btn.setAttribute('aria-expanded', 'false');
   }
   btn.addEventListener('click', () => {
     const collapsed = panel.classList.toggle('collapsed');
-    btn.textContent = collapsed ? 'Buka' : (isMobile ? 'Tutup' : 'Ciutkan');
+    btn.textContent = collapsed ? 'Buka' : (window.innerWidth <= 768 ? 'Tutup' : 'Ciutkan');
     btn.setAttribute('aria-expanded', String(!collapsed));
+    if (resizeMap) map.resize();
   });
 }
 
-setupPanelCollapse(leftPanel, btnCollapseLeft, false);
-setupPanelCollapse(rightPanel, btnCollapseRight, true);
+setupPanelCollapse(leftPanel, btnCollapseLeft, false, false);
+setupPanelCollapse(rightPanel, btnCollapseRight, true, true);
+
+if (btnMobileControls) {
+  btnMobileControls.addEventListener('click', () => {
+    rightPanel.classList.remove('collapsed');
+    btnCollapseRight.textContent = 'Tutup';
+    btnCollapseRight.setAttribute('aria-expanded', 'true');
+  });
+}
 
 // Tab segmented
 document.querySelectorAll('.seg-tab').forEach((btn) => {
@@ -646,18 +677,9 @@ document.querySelectorAll('.seg-tab').forEach((btn) => {
   });
 });
 
-// Mode tampilan layer
-document.querySelectorAll('.seg-mode').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.seg-mode').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeMode = btn.dataset.mode;
-    const showHaz = activeMode === 'hazard' || activeMode === 'both';
-    const showElev = activeMode === 'elevation' || activeMode === 'both';
-    toggleLayer('hazard-layer', showHaz);
-    toggleLayer('elevation-layer', showElev);
-  });
-});
+// Checkbox & slider layer
+toggleHazard.addEventListener('change', (e) => toggleLayer('hazard-layer', e.target.checked));
+toggleElevation.addEventListener('change', (e) => toggleLayer('elevation-layer', e.target.checked));
 
 // Peta dasar
 document.querySelectorAll('.seg-basemap').forEach((btn) => {
@@ -702,7 +724,6 @@ function tryAddRasterLayers() {
   if (!isMapLoaded || !isRastersLoaded) return;
   if (!map.getSource('elevation-overlay')) addElevationLayer();
   if (!map.getSource('hazard-overlay')) addHazardLayer();
-  bringLayerToTop(topLayer);
 }
 
 map.on('load', () => {

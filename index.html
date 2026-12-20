@@ -17,11 +17,17 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="map-shell">
-    <!-- Peta Layar Penuh -->
-    <div id="map" aria-label="Peta interaktif Kabupaten Flores Timur"></div>
+  <div class="app-frame">
+    <div class="map-shell">
+      <!-- Peta -->
+      <div id="map" aria-label="Peta interaktif Kabupaten Flores Timur"></div>
 
-    <!-- Kapsul Atas Tengah: Cara Baca & Koordinat Kursor -->
+      <!-- Tombol Buka Kontrol Peta untuk HP -->
+      <button id="btn-mobile-controls" class="mobile-controls-btn" type="button">
+        Kontrol Peta
+      </button>
+
+      <!-- Kapsul Atas Tengah: Cara Baca & Koordinat Kursor -->
     <div class="top-capsule" role="region" aria-label="Panduan dan Koordinat">
       <button id="btn-cara-baca" class="capsule-btn" type="button">Cara Baca</button>
       <span class="capsule-divider" aria-hidden="true"></span>
@@ -138,8 +144,8 @@
       </div>
     </aside>
 
-    <!-- Panel Kanan: Kontrol Peta & Legenda -->
-    <aside id="right-panel" class="floating-panel right-panel" aria-label="Kontrol Peta dan Legenda">
+    <!-- Sidebar Kanan: Kontrol Peta & Legenda (Menempel Penuh Tinggi) -->
+    <aside id="right-panel" class="right-sidebar" aria-label="Kontrol Peta dan Legenda">
       <div class="panel-header">
         <div class="header-top-row">
           <h2 class="panel-title-sm">Kontrol Peta &amp; Legenda</h2>
@@ -150,27 +156,23 @@
       </div>
 
       <div id="right-panel-body" class="panel-body">
-        <!-- Mode Tampilan & Daftar Layer (Digabung) -->
+        <!-- 1. Daftar Layer -->
         <div class="control-block">
           <div class="section-header-row">
-            <span class="block-title">Layer &amp; Mode Tampilan</span>
+            <span class="block-title">Daftar Layer</span>
             <span id="active-layers-status" class="mono-pill">2 Aktif</span>
-          </div>
-          <div class="segmented-3" role="group" aria-label="Mode Tampilan Layer">
-            <button class="seg-mode" type="button" data-mode="hazard">Bahaya</button>
-            <button class="seg-mode" type="button" data-mode="elevation">Elevasi</button>
-            <button class="seg-mode active" type="button" data-mode="both">Keduanya</button>
           </div>
 
           <div class="layer-card">
             <div class="layer-row-top">
-              <div class="layer-check">
+              <label class="layer-check" for="toggle-hazard">
+                <input id="toggle-hazard" type="checkbox" checked />
                 <span class="swatch-sm" style="background: #de2d26;"></span>
                 <span class="layer-meta">
                   <strong>Indeks Bahaya Longsor</strong>
                   <small>BNPB 2021 (0.0–1.0)</small>
                 </span>
-              </div>
+              </label>
             </div>
             <div class="layer-controls-row">
               <input id="slider-hazard-opacity" type="range" min="0" max="100" value="75" aria-label="Transparansi Indeks Bahaya" />
@@ -180,13 +182,14 @@
 
           <div class="layer-card">
             <div class="layer-row-top">
-              <div class="layer-check">
+              <label class="layer-check" for="toggle-elevation">
+                <input id="toggle-elevation" type="checkbox" checked />
                 <span class="swatch-sm" style="background: #fe9929;"></span>
                 <span class="layer-meta">
                   <strong>Kelas Elevasi</strong>
                   <small>DEMNAS (mdpl)</small>
                 </span>
-              </div>
+              </label>
             </div>
             <div class="layer-controls-row">
               <input id="slider-elevation-opacity" type="range" min="0" max="100" value="65" aria-label="Transparansi Elevasi" />
@@ -195,7 +198,7 @@
           </div>
         </div>
 
-        <!-- Peta Dasar (Jalan & Satelit) -->
+        <!-- 2. Peta Dasar (Jalan & Satelit) -->
         <div class="control-block">
           <span class="block-title">Peta Dasar</span>
           <div class="segmented-2" role="group" aria-label="Pilih Peta Dasar">
@@ -204,19 +207,21 @@
           </div>
         </div>
 
-        <!-- Legenda Ringkas Dua Kolom -->
+        <!-- 3. Legenda Bahaya -->
         <div class="control-block">
           <span class="block-title">Legenda Bahaya</span>
           <ul id="hazard-legend-list" class="legend-grid-2"></ul>
           <p class="legend-note">Klasifikasi interval sama, bukan klasifikasi resmi BNPB.</p>
         </div>
 
+        <!-- 4. Legenda Elevasi -->
         <div class="control-block">
           <span class="block-title">Legenda Elevasi</span>
           <ul id="elevation-legend-list" class="legend-grid-2"></ul>
         </div>
       </div>
     </aside>
+  </div>
 
     <!-- Modal Cara Baca -->
     <div id="modal-cara-baca" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">

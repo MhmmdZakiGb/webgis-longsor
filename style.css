@@ -29,11 +29,57 @@ body {
   overflow: hidden;
 }
 
-/* 2. Peta Layar Penuh */
-.map-shell {
-  position: relative;
+/* 2. Layout Peta & Sidebar Kanan */
+.app-frame {
+  display: flex;
   width: 100vw;
   height: 100dvh;
+  overflow: hidden;
+}
+
+.map-shell {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.right-sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  height: 100%;
+  background: #ffffff;
+  border-left: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  z-index: 12;
+}
+
+.right-sidebar.collapsed {
+  width: auto;
+}
+
+.right-sidebar.collapsed .panel-body,
+.right-sidebar.collapsed .panel-title-sm {
+  display: none;
+}
+
+.mobile-controls-btn {
+  display: none;
+  position: absolute;
+  top: 64px;
+  right: 12px;
+  z-index: 9;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  cursor: pointer;
 }
 
 #map {
@@ -665,10 +711,36 @@ body {
 .maplibregl-popup-content {
   border-radius: 12px;
   padding: 12px 14px;
-  max-width: 310px;
+  max-width: 320px;
+  max-height: 55dvh;
+  overflow-y: auto;
   font-family: var(--font-sans);
   font-size: 0.8rem;
   box-shadow: var(--shadow);
+}
+
+.popup-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.btn-popup-close {
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-popup-close:hover {
+  background: var(--bg-muted);
 }
 
 /* 9. Responsif Mobile (Bottom Sheet) */
@@ -693,12 +765,25 @@ body {
     max-height: 46dvh;
   }
 
-  .right-panel {
-    top: 64px;
-    right: 12px;
-    left: auto;
-    width: calc(100vw - 76px);
-    max-width: 320px;
+  .mobile-controls-btn {
+    display: inline-block;
+  }
+
+  .right-sidebar {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-left: none;
+    z-index: 25;
+  }
+
+  .right-sidebar.collapsed {
+    display: none;
+  }
+
+  .maplibregl-popup-content {
+    max-width: calc(100vw - 32px);
     max-height: 45dvh;
   }
 }
