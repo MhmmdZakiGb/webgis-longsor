@@ -299,6 +299,15 @@ body {
   border-radius: 10px;
 }
 
+.segmented-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-muted);
+  border-radius: 10px;
+}
+
 .seg-tab,
 .seg-mode,
 .seg-basemap {
@@ -655,7 +664,8 @@ body {
 
 .maplibregl-popup-content {
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 12px 14px;
+  max-width: 310px;
   font-family: var(--font-sans);
   font-size: 0.8rem;
   box-shadow: var(--shadow);

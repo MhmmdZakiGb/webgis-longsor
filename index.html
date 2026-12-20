@@ -41,7 +41,6 @@
         <div class="header-top-row">
           <span class="mono-kicker">SPK MITIGASI LONGSOR • BNPB 2021</span>
           <div class="header-actions">
-            <span id="dominant-badge" class="status-badge">Memuat</span>
             <button id="btn-collapse-left" class="btn-collapse" type="button" aria-expanded="true">
               Ciutkan
             </button>
@@ -131,16 +130,6 @@
           </div>
         </div>
 
-        <!-- Kartu Informasi Lokasi -->
-        <section class="location-section" aria-labelledby="heading-info">
-          <h2 id="heading-info" class="block-title">Informasi Lokasi</h2>
-          <div id="location-info" class="location-info">
-            <p class="placeholder-text">
-              Klik pada peta untuk melihat indeks bahaya tanah longsor, kelas elevasi, prioritas, dan rekomendasi tindak lanjut.
-            </p>
-          </div>
-        </section>
-
         <!-- Footer -->
         <footer class="panel-footer mono">
           SPK Longsor Flores Timur • BNPB 2021 • DEMNAS • WGS 84
@@ -160,69 +149,57 @@
       </div>
 
       <div id="right-panel-body" class="panel-body">
-        <!-- Mode Tampilan -->
+        <!-- Mode Tampilan & Daftar Layer (Digabung) -->
         <div class="control-block">
-          <span class="block-title">Mode Tampilan</span>
+          <div class="section-header-row">
+            <span class="block-title">Layer &amp; Mode Tampilan</span>
+            <span id="active-layers-status" class="mono-pill">2 Aktif</span>
+          </div>
           <div class="segmented-3" role="group" aria-label="Mode Tampilan Layer">
             <button class="seg-mode" type="button" data-mode="hazard">Bahaya</button>
             <button class="seg-mode" type="button" data-mode="elevation">Elevasi</button>
             <button class="seg-mode active" type="button" data-mode="both">Keduanya</button>
           </div>
-        </div>
-
-        <!-- Peta Dasar -->
-        <div class="control-block">
-          <span class="block-title">Peta Dasar</span>
-          <div class="segmented-3" role="group" aria-label="Pilih Peta Dasar">
-            <button class="seg-basemap active" type="button" data-basemap="ringkas">Ringkas</button>
-            <button class="seg-basemap" type="button" data-basemap="jalan">Jalan</button>
-            <button class="seg-basemap" type="button" data-basemap="satelit">Satelit</button>
-          </div>
-        </div>
-
-        <!-- Daftar Layer -->
-        <div class="control-block">
-          <div class="section-header-row">
-            <span class="block-title">Daftar Layer</span>
-            <span id="active-layers-status" class="mono-pill">2 Aktif</span>
-          </div>
 
           <div class="layer-card">
             <div class="layer-row-top">
-              <label class="layer-check" for="toggle-hazard">
-                <input id="toggle-hazard" type="checkbox" checked />
+              <div class="layer-check">
                 <span class="swatch-sm" style="background: #de2d26;"></span>
                 <span class="layer-meta">
                   <strong>Indeks Bahaya Longsor</strong>
                   <small>BNPB 2021 (0.0–1.0)</small>
                 </span>
-              </label>
+              </div>
             </div>
             <div class="layer-controls-row">
               <input id="slider-hazard-opacity" type="range" min="0" max="100" value="75" aria-label="Transparansi Indeks Bahaya" />
               <span id="hazard-opacity-value" class="mono-val">75%</span>
-              <button id="btn-up-hazard" class="btn-tiny" type="button">Naikkan</button>
-              <button id="btn-down-hazard" class="btn-tiny" type="button">Turunkan</button>
             </div>
           </div>
 
           <div class="layer-card">
             <div class="layer-row-top">
-              <label class="layer-check" for="toggle-elevation">
-                <input id="toggle-elevation" type="checkbox" checked />
+              <div class="layer-check">
                 <span class="swatch-sm" style="background: #fe9929;"></span>
                 <span class="layer-meta">
                   <strong>Kelas Elevasi</strong>
                   <small>DEMNAS (mdpl)</small>
                 </span>
-              </label>
+              </div>
             </div>
             <div class="layer-controls-row">
               <input id="slider-elevation-opacity" type="range" min="0" max="100" value="65" aria-label="Transparansi Elevasi" />
               <span id="elevation-opacity-value" class="mono-val">65%</span>
-              <button id="btn-up-elevation" class="btn-tiny" type="button">Naikkan</button>
-              <button id="btn-down-elevation" class="btn-tiny" type="button">Turunkan</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Peta Dasar (Jalan & Satelit) -->
+        <div class="control-block">
+          <span class="block-title">Peta Dasar</span>
+          <div class="segmented-2" role="group" aria-label="Pilih Peta Dasar">
+            <button class="seg-basemap active" type="button" data-basemap="jalan">Jalan</button>
+            <button class="seg-basemap" type="button" data-basemap="satelit">Satelit</button>
           </div>
         </div>
 

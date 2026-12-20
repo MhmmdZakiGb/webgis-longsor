@@ -18,10 +18,6 @@ const CONFIG = {
     hazardNoDataThreshold: -1e30
   },
   basemaps: {
-    ringkas: {
-      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
-      attribution: 'Tiles © Esri — Esri, DeLorme, NAVTEQ'
-    },
     jalan: {
       tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       attribution: '© OpenStreetMap contributors'
@@ -101,20 +97,19 @@ let crossChart = null;
 
 // Elemen DOM
 const statusBanner = document.getElementById('status-banner');
-const locationInfoEl = document.getElementById('location-info');
 const cursorCoordsEl = document.getElementById('cursor-coords');
 const activeLayersStatusEl = document.getElementById('active-layers-status');
 const leftPanel = document.getElementById('left-panel');
 const rightPanel = document.getElementById('right-panel');
 const btnCollapseLeft = document.getElementById('btn-collapse-left');
 const btnCollapseRight = document.getElementById('btn-collapse-right');
-const toggleHazard = document.getElementById('toggle-hazard');
 const sliderHazardOpacity = document.getElementById('slider-hazard-opacity');
 const hazardOpacityValue = document.getElementById('hazard-opacity-value');
-const toggleElevation = document.getElementById('toggle-elevation');
 const sliderElevationOpacity = document.getElementById('slider-elevation-opacity');
 const elevationOpacityValue = document.getElementById('elevation-opacity-value');
 const modalCaraBaca = document.getElementById('modal-cara-baca');
+
+let activeMode = 'both';
 
 // ============================================================================
 // 2. INISIALISASI PETA
@@ -127,9 +122,9 @@ const map = new maplibregl.Map({
     sources: {
       basemap: {
         type: 'raster',
-        tiles: CONFIG.basemaps.ringkas.tiles,
+        tiles: CONFIG.basemaps.jalan.tiles,
         tileSize: 256,
-        attribution: CONFIG.basemaps.ringkas.attribution
+        attribution: CONFIG.basemaps.jalan.attribution
       }
     },
     layers: [{ id: 'basemap-layer', type: 'raster', source: 'basemap' }]
@@ -324,7 +319,7 @@ function addHazardLayer() {
 }
 
 function updateActiveLayersCount() {
-  const count = (toggleHazard.checked ? 1 : 0) + (toggleElevation.checked ? 1 : 0);
+  const count = activeMode === 'both' ? 2 : 1;
   activeLayersStatusEl.textContent = `${count} Aktif`;
 }
 
@@ -414,18 +409,10 @@ map.on('mousemove', (e) => {
 map.on('click', (e) => {
   const { lng, lat } = e.lngLat;
   const { elevasi, bahaya } = getValuesAt(lng, lat);
-  locationInfoEl.innerHTML = buildLocationHTML(lat, lng, elevasi, bahaya);
-
-  const hazClass = bahaya !== null ? classifyHazard(bahaya) : null;
-  const elevClass = elevasi !== null ? classifyElevation(elevasi) : null;
-  const popupHTML =
-    elevasi === null && bahaya === null
-      ? '<strong>Di luar cakupan data</strong><br/>Data tidak tersedia.'
-      : `<strong>${hazClass ? `Bahaya ${hazClass.kategori} (${bahaya.toFixed(2)})` : 'Data indeks bahaya tidak tersedia'}</strong><br/>` +
-        `Elevasi: ${elevasi !== null ? `${elevasi} mdpl (${elevClass.kategori})` : 'Tidak ada data'}`;
+  const popupHTML = buildLocationHTML(lat, lng, elevasi, bahaya);
 
   if (activePopup) activePopup.remove();
-  activePopup = new maplibregl.Popup({ closeOnClick: true })
+  activePopup = new maplibregl.Popup({ closeOnClick: true, maxWidth: '320px' })
     .setLngLat([lng, lat])
     .setHTML(popupHTML)
     .addTo(map);
@@ -499,16 +486,6 @@ function renderAnalysisAndPriority(stats) {
   const highPct = stats.totalHazHa > 0 ? ((stats.hazArea[3] + stats.hazArea[4]) / stats.totalHazHa) * 100 : 0;
   document.getElementById('kpi-high-pct').textContent = `${formatNumber(highPct, 1)}%`;
   document.getElementById('kpi-max-elev').textContent = formatNumber(maxElevSafe(stats.maxElev));
-
-  // Dominant hazard badge
-  let domIdx = 0;
-  stats.hazArea.forEach((v, i) => {
-    if (v > stats.hazArea[domIdx]) domIdx = i;
-  });
-  const domCls = CONFIG.hazardClasses[domIdx];
-  const badge = document.getElementById('dominant-badge');
-  badge.textContent = domCls.kategori;
-  badge.style.backgroundColor = domCls.warna;
 
   // Progress bars Bahaya
   document.getElementById('hazard-bars').innerHTML = CONFIG.hazardClasses
@@ -641,11 +618,9 @@ document.querySelectorAll('.seg-mode').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.seg-mode').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    const mode = btn.dataset.mode;
-    const showHaz = mode === 'hazard' || mode === 'both';
-    const showElev = mode === 'elevation' || mode === 'both';
-    toggleHazard.checked = showHaz;
-    toggleElevation.checked = showElev;
+    activeMode = btn.dataset.mode;
+    const showHaz = activeMode === 'hazard' || activeMode === 'both';
+    const showElev = activeMode === 'elevation' || activeMode === 'both';
     toggleLayer('hazard-layer', showHaz);
     toggleLayer('elevation-layer', showElev);
   });
@@ -672,10 +647,6 @@ modalCaraBaca.addEventListener('click', (e) => {
   if (e.target === modalCaraBaca) modalCaraBaca.classList.add('hidden');
 });
 
-// Kontrol Layer
-toggleHazard.addEventListener('change', (e) => toggleLayer('hazard-layer', e.target.checked));
-toggleElevation.addEventListener('change', (e) => toggleLayer('elevation-layer', e.target.checked));
-
 sliderHazardOpacity.addEventListener('input', (e) => {
   hazardOpacityValue.textContent = `${e.target.value}%`;
   setLayerOpacity('hazard-layer', Number(e.target.value));
@@ -685,11 +656,6 @@ sliderElevationOpacity.addEventListener('input', (e) => {
   elevationOpacityValue.textContent = `${e.target.value}%`;
   setLayerOpacity('elevation-layer', Number(e.target.value));
 });
-
-document.getElementById('btn-up-hazard').addEventListener('click', () => bringLayerToTop('hazard'));
-document.getElementById('btn-down-hazard').addEventListener('click', () => bringLayerToTop('elevation'));
-document.getElementById('btn-up-elevation').addEventListener('click', () => bringLayerToTop('elevation'));
-document.getElementById('btn-down-elevation').addEventListener('click', () => bringLayerToTop('hazard'));
 
 // ============================================================================
 // 10. INISIALISASI SISTEM
