@@ -65,10 +65,10 @@ body {
 }
 
 .mobile-controls-btn {
-  display: none;
+  display: inline-block;
   position: absolute;
-  top: 64px;
-  right: 12px;
+  top: 20px;
+  right: 20px;
   z-index: 15;
   pointer-events: auto;
   padding: 7px 12px;
