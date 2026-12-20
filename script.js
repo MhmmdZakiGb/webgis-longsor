@@ -660,7 +660,7 @@ function setupPanelCollapse(panel, btn, defaultCollapsed = false, resizeMap = fa
 }
 
 setupPanelCollapse(leftPanel, btnCollapseLeft, false, false);
-setupPanelCollapse(rightPanel, btnCollapseRight, true, true);
+setupPanelCollapse(rightPanel, btnCollapseRight, false, true);
 
 if (btnMobileControls) {
   btnMobileControls.addEventListener('click', () => {
