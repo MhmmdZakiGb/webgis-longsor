@@ -66,16 +66,20 @@ body {
   right: 20px;
   z-index: 15;
   pointer-events: auto;
-  padding: 7px 12px;
+  padding: 8px 14px;
   border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-card);
-  color: var(--text-primary);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   box-shadow: var(--shadow);
   cursor: pointer;
+}
+
+.mobile-controls-btn:hover {
+  opacity: 0.92;
 }
 
 #map {
